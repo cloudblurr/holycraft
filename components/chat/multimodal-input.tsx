@@ -651,6 +651,17 @@ function PureModelSelectorCompact({
     activeModels[0];
   const [provider] = selectedModel.id.split("/");
 
+  useEffect(() => {
+    if (
+      selectedModel &&
+      selectedModel.id !== selectedModelId &&
+      !activeModels.some((model: ChatModel) => model.id === selectedModelId)
+    ) {
+      onModelChange?.(selectedModel.id);
+      setCookie("chat-model", selectedModel.id);
+    }
+  }, [activeModels, onModelChange, selectedModel, selectedModelId]);
+
   return (
     <ModelSelector onOpenChange={setOpen} open={open}>
       <ModelSelectorTrigger asChild>
@@ -716,6 +727,7 @@ function PureModelSelectorCompact({
               moonshotai: "Moonshot",
               morph: "Morph",
               nvidia: "Nvidia",
+              ollama: "Ollama (Local)",
               openai: "OpenAI",
               perplexity: "Perplexity",
               "prime-intellect": "Prime Intellect",

@@ -23,6 +23,10 @@ import { toast } from "@/components/chat/toast";
 import type { VisibilityType } from "@/components/chat/visibility-selector";
 import { useAutoResume } from "@/hooks/use-auto-resume";
 import { DEFAULT_CHAT_MODEL } from "@/lib/ai/models";
+import {
+  GLOBAL_SYSTEM_PROMPT_STORAGE_KEY,
+  normalizeGlobalSystemPrompt,
+} from "@/lib/ai/prompt-settings";
 import type { Vote } from "@/lib/db/schema";
 import { ChatbotError } from "@/lib/errors";
 import type { ChatMessage } from "@/lib/types";
@@ -54,6 +58,16 @@ const ActiveChatContext = createContext<ActiveChatContextValue | null>(null);
 function extractChatId(pathname: string): string | null {
   const match = pathname.match(/\/chat\/([^/]+)/);
   return match ? match[1] : null;
+}
+
+function getStoredGlobalSystemPrompt() {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  return normalizeGlobalSystemPrompt(
+    window.localStorage.getItem(GLOBAL_SYSTEM_PROMPT_STORAGE_KEY)
+  );
 }
 
 export function ActiveChatProvider({ children }: { children: ReactNode }) {
@@ -146,6 +160,7 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
               : { message: lastMessage }),
             selectedChatModel: currentModelIdRef.current,
             selectedVisibilityType: visibility,
+            globalSystemPrompt: getStoredGlobalSystemPrompt(),
             ...request.body,
           },
         };

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GLOBAL_SYSTEM_PROMPT_MAX_LENGTH } from "@/lib/ai/prompt-settings";
 
 const textPartSchema = z.object({
   type: z.enum(["text"]),
@@ -32,6 +33,10 @@ export const postRequestBodySchema = z.object({
   messages: z.array(toolApprovalMessageSchema).optional(),
   selectedChatModel: z.string(),
   selectedVisibilityType: z.enum(["public", "private"]),
+  globalSystemPrompt: z
+    .string()
+    .max(GLOBAL_SYSTEM_PROMPT_MAX_LENGTH)
+    .optional(),
 });
 
 export type PostRequestBody = z.infer<typeof postRequestBodySchema>;

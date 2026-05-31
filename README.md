@@ -1,71 +1,288 @@
-<a href="https://chatbot.ai-sdk.dev/demo">
-  <img alt="Chatbot" src="app/(chat)/opengraph-image.png">
-  <h1 align="center">Chatbot</h1>
-</a>
+<div align="center">
+  <img alt="HolyCraft" src="public/logo.jpg" width="120" height="120" style="border-radius: 16px;">
+  <h1>HolyCraft</h1>
+  <p><strong>Roleplay Engine for Story Arcs with Jesus of Nazareth</strong></p>
+</div>
 
 <p align="center">
-    Chatbot (formerly AI Chatbot) is a free, open-source template built with Next.js and the AI SDK that helps you quickly build powerful chatbot applications.
+    HolyCraft is an immersive roleplay engine that lets you create story arcs with Jesus of Nazareth, powered by Ollama for local AI inference. Each conversation is a separate narrative chapter enriched with historical context from an integrated lorebook.
 </p>
 
 <p align="center">
-  <a href="https://chatbot.ai-sdk.dev/docs"><strong>Read Docs</strong></a> ·
+  <a href="./QUICKSTART.md"><strong>Quick Start</strong></a> ·
+  <a href="./HOLYCRAFT_GUIDE.md"><strong>Full Guide</strong></a> ·
   <a href="#features"><strong>Features</strong></a> ·
-  <a href="#model-providers"><strong>Model Providers</strong></a> ·
-  <a href="#deploy-your-own"><strong>Deploy Your Own</strong></a> ·
-  <a href="#running-locally"><strong>Running locally</strong></a>
+  <a href="#tech-stack"><strong>Tech Stack</strong></a> ·
+  <a href="#setup"><strong>Setup</strong></a>
 </p>
 <br/>
 
 ## Features
 
-- [Next.js](https://nextjs.org) App Router
-  - Advanced routing for seamless navigation and performance
-  - React Server Components (RSCs) and Server Actions for server-side rendering and increased performance
-- [AI SDK](https://ai-sdk.dev/docs/introduction)
-  - Unified API for generating text, structured objects, and tool calls with LLMs
-  - Hooks for building dynamic chat and generative user interfaces
-  - Supports OpenAI, Anthropic, Google, xAI, and other model providers via AI Gateway
-- [shadcn/ui](https://ui.shadcn.com)
-  - Styling with [Tailwind CSS](https://tailwindcss.com)
-  - Component primitives from [Radix UI](https://radix-ui.com) for accessibility and flexibility
-- Data Persistence
-  - [Neon Serverless Postgres](https://vercel.com/marketplace/neon) for saving chat history and user data
-  - [Vercel Blob](https://vercel.com/storage/blob) for efficient file storage
-- [Auth.js](https://authjs.dev)
-  - Simple and secure authentication
+### 🎭 Character System
+- **Jesus of Nazareth Profile**: Historically accurate character with biography, traits, and stats
+- **Character Dashboard**: View profile, attributes, and roleplay instructions
+- **Dynamic Stats**: Wisdom (98), Compassion (100), Courage (95), Patience (90), Conviction (97), Humility (99)
+- **Multilingual**: Aramaic, Hebrew, Greek, Latin (basic)
 
-## Model Providers
+### 📖 Lorebook Integration
+- **Historical Context**: Roman occupation, Second Temple Judaism, cultural background
+- **Theological Entries**: Sermon on the Mount, miracles, Last Supper, parables
+- **Personal Entries**: The Twelve Apostles, relationships, ministry events
+- **Active Context Injection**: Enabled entries automatically enhance AI responses
+- **Categories & Tags**: Organize entries by Historical, Theological, Cultural, Personal
+- **Toggle System**: Enable/disable entries to control AI knowledge
 
-This template uses the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) to access multiple AI models through a unified interface. Models are configured in `lib/ai/models.ts` with per-model provider routing. Included models: Mistral, Moonshot, DeepSeek, OpenAI, and xAI.
+### 🖼️ Gallery
+- **Media Management**: Upload and organize images and videos
+- **Lightbox View**: Full-screen media viewing with metadata
+- **Filtering**: Filter by media type (images/videos)
+- **Descriptions**: Add titles and descriptions to media items
 
-### AI Gateway Authentication
+### 💬 Story Arcs
+- **Separate Narratives**: Each conversation is a distinct story arc
+- **Persistent Memory**: All conversations saved and resumable
+- **Auto-Titling**: Automatic story arc titles based on opening message
+- **Context-Aware**: AI uses active lorebook entries for accurate responses
 
-**For Vercel deployments**: Authentication is handled automatically via OIDC tokens.
+### 🎨 Splash Screen
+- **Glitch Effect**: Cyberpunk-style glitch animation on logo
+- **Pulse Animation**: Radial pulse rings with smooth transitions
+- **Session-Based**: Shows once per browser session
 
-**For non-Vercel deployments**: You need to provide an AI Gateway API key by setting the `AI_GATEWAY_API_KEY` environment variable in your `.env.local` file.
+### 🤖 Ollama Integration
+- **Local AI**: Runs entirely on your machine (no API costs)
+- **Multiple Models**: Llama 3.2, Llama 3.1, Mistral, Gemma 3, Phi-4
+- **Model Switching**: Change models per conversation
+- **Configurable**: Set custom Ollama base URL
 
-With the [AI SDK](https://ai-sdk.dev/docs/introduction), you can also switch to direct LLM providers like [OpenAI](https://openai.com), [Anthropic](https://anthropic.com), [Cohere](https://cohere.com/), and [many more](https://ai-sdk.dev/providers/ai-sdk-providers) with just a few lines of code.
+## Tech Stack
 
-## Deploy Your Own
+- **Framework**: [Next.js 16](https://nextjs.org) with App Router
+- **AI SDK**: [Vercel AI SDK v6](https://ai-sdk.dev/docs/introduction)
+- **AI Provider**: [Ollama](https://ollama.com) for local inference
+- **Database**: PostgreSQL with [Drizzle ORM](https://orm.drizzle.team)
+- **Auth**: [NextAuth v5](https://authjs.dev)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com)
+- **UI Components**: [Radix UI](https://radix-ui.com)
+- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **Code Quality**: [Biome](https://biomejs.dev) (linter/formatter)
 
-You can deploy your own version of Chatbot to Vercel with one click:
+## Setup
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/templates/next.js/chatbot)
+### Prerequisites
 
-## Running locally
+1. **Node.js** (v18 or higher)
+2. **pnpm** (package manager)
+3. **Ollama** (for local AI)
+4. **PostgreSQL** (for database)
 
-You will need to use the environment variables [defined in `.env.example`](.env.example) to run Chatbot. It's recommended you use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) for this, but a `.env` file is all that is necessary.
-
-> Note: You should not commit your `.env` file or it will expose secrets that will allow others to control access to your various AI and authentication provider accounts.
-
-1. Install Vercel CLI: `npm i -g vercel`
-2. Link local instance with Vercel and GitHub accounts (creates `.vercel` directory): `vercel link`
-3. Download your environment variables: `vercel env pull`
+### Quick Start
 
 ```bash
+# 1. Install Ollama
+curl -fsSL https://ollama.com/install.sh | sh
+
+# 2. Pull AI model
+ollama pull llama3.2
+
+# 3. Start Ollama
+ollama serve
+
+# 4. Install dependencies
 pnpm install
-pnpm db:migrate # Setup database or apply latest database changes
+
+# 5. Setup environment
+cp .env.example .env
+# Edit .env and set AUTH_SECRET, POSTGRES_URL
+
+# 6. Setup database
+pnpm db:migrate
+
+# 7. Run development server
 pnpm dev
 ```
 
-Your app template should now be running on [localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000)
+
+See [QUICKSTART.md](./QUICKSTART.md) for detailed instructions.
+
+## Configuration
+
+### Character Customization
+
+Edit `lib/character.ts` to modify:
+- Character profile and biography
+- Traits and stats
+- Roleplay instructions
+- System prompt
+- Default lorebook entries
+- Gallery items
+
+### AI Models
+
+Edit `lib/ai/models.ts` to add/remove models:
+
+```typescript
+export const chatModels: ChatModel[] = [
+  {
+    id: "ollama/llama3.2",
+    name: "Llama 3.2",
+    provider: "ollama",
+    description: "Local Llama 3.2 via Ollama",
+  },
+  // Add your models here
+];
+```
+
+### Ollama Configuration
+
+Set custom Ollama URL in `.env`:
+
+```env
+OLLAMA_BASE_URL=http://localhost:11434/api
+```
+
+## Project Structure
+
+```
+holycraft/
+├── app/
+│   ├── (auth)/              # Authentication routes
+│   ├── (chat)/              # Main app routes
+│   │   ├── character/       # Character dashboard
+│   │   ├── gallery/         # Media gallery
+│   │   ├── lorebook/        # Lorebook management
+│   │   └── chat/[id]/       # Individual story arcs
+│   └── layout.tsx           # Root layout with splash screen
+├── components/
+│   ├── character/           # Character dashboard components
+│   ├── gallery/             # Gallery components
+│   ├── lorebook/            # Lorebook components
+│   ├── chat/                # Chat UI components
+│   ├── splash-screen.tsx    # Splash screen with glitch effect
+│   └── splash-provider.tsx  # Splash screen provider
+├── lib/
+│   ├── ai/                  # AI configuration
+│   │   ├── models.ts        # Model definitions
+│   │   ├── providers.ts     # Ollama integration
+│   │   └── prompts.ts       # System prompts
+│   ├── character.ts         # Jesus profile (EDIT THIS)
+│   └── db/                  # Database queries
+└── public/
+    └── logo.jpg             # HolyCraft logo
+```
+
+## Usage
+
+### Creating Story Arcs
+
+1. Click **"New story arc"** in sidebar
+2. Type your opening message
+3. AI responds in character as Jesus
+4. Continue the conversation
+
+### Managing Lorebook
+
+1. Navigate to **Lorebook** in sidebar
+2. Toggle entries on/off to control AI context
+3. Add new entries with **"Add Entry"** button
+4. Search and filter by category
+
+### Uploading Media
+
+1. Navigate to **Gallery** in sidebar
+2. Click **"Add Media"** button
+3. Select images or videos
+4. View in lightbox by clicking thumbnails
+
+### Viewing Character
+
+1. Navigate to **Character** in sidebar
+2. View profile, traits, and stats
+3. Read roleplay instructions
+4. See system prompt
+
+## Example Conversations
+
+Try these opening messages:
+
+- "Tell me about the Sermon on the Mount"
+- "What was it like in Galilee during your ministry?"
+- "Can you explain the parable of the Good Samaritan?"
+- "How did you choose your disciples?"
+- "What happened in the Garden of Gethsemane?"
+
+## Deployment
+
+### Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/holycraft)
+
+**Note**: Ollama must run on a server accessible to your deployment. Consider:
+- Running Ollama on a separate server
+- Using a remote Ollama instance
+- Switching to cloud AI providers
+
+### Self-Hosted
+
+```bash
+pnpm build
+pnpm start
+```
+
+Ensure Ollama is running and accessible.
+
+## Documentation
+
+- [Quick Start Guide](./QUICKSTART.md) — Get started in 5 minutes
+- [Full Guide](./HOLYCRAFT_GUIDE.md) — Complete documentation
+- [Vercel AI SDK Docs](https://ai-sdk.dev/docs/introduction)
+- [Ollama Documentation](https://ollama.com/docs)
+
+## Troubleshooting
+
+### Ollama Connection Issues
+
+```bash
+# Verify Ollama is running
+ollama list
+
+# Test connection
+curl http://localhost:11434/api/tags
+```
+
+### Model Not Found
+
+```bash
+ollama pull llama3.2
+```
+
+### Database Errors
+
+```bash
+# Run migrations
+pnpm db:migrate
+
+# Check PostgreSQL connection
+psql $POSTGRES_URL
+```
+
+## Contributing
+
+This is a personal project, but feel free to fork and customize for your own use cases.
+
+## License
+
+MIT
+
+## Credits
+
+- **AI**: Powered by [Ollama](https://ollama.com) and open-source LLMs
+- **UI**: Built with [Radix UI](https://radix-ui.com) and [Tailwind CSS](https://tailwindcss.com)
+- **Framework**: [Next.js](https://nextjs.org) and [Vercel AI SDK](https://ai-sdk.dev)
+- **Character**: Based on historical and biblical sources
+
+---
+
+**HolyCraft** — Where history meets AI-powered storytelling. 🙏

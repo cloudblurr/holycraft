@@ -1,13 +1,16 @@
 "use client";
 
 import {
-  MessageSquareIcon,
+  BookOpenIcon,
+  ImageIcon,
   PanelLeftIcon,
   PenSquareIcon,
   TrashIcon,
+  UserCircleIcon,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { User } from "next-auth";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -24,6 +27,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -44,8 +48,30 @@ import {
 } from "../ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
+const NAV_ITEMS = [
+  {
+    href: "/character",
+    label: "Character",
+    icon: UserCircleIcon,
+    tooltip: "Character Dashboard",
+  },
+  {
+    href: "/gallery",
+    label: "Gallery",
+    icon: ImageIcon,
+    tooltip: "Media Gallery",
+  },
+  {
+    href: "/lorebook",
+    label: "Lorebook",
+    icon: BookOpenIcon,
+    tooltip: "Lorebook",
+  },
+];
+
 export function AppSidebar({ user }: { user: User | undefined }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { setOpenMobile, toggleSidebar } = useSidebar();
   const { mutate } = useSWRConfig();
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
@@ -61,7 +87,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
       method: "DELETE",
     });
 
-    toast.success("All chats deleted");
+    toast.success("All story arcs deleted");
   };
 
   return (
@@ -70,14 +96,22 @@ export function AppSidebar({ user }: { user: User | undefined }) {
         <SidebarHeader className="pb-0 pt-3">
           <SidebarMenu>
             <SidebarMenuItem className="flex flex-row items-center justify-between">
+              {/* Logo / brand */}
               <div className="group/logo relative flex items-center justify-center">
                 <SidebarMenuButton
                   asChild
                   className="size-8 !px-0 items-center justify-center group-data-[collapsible=icon]:group-hover/logo:opacity-0"
-                  tooltip="Chatbot"
+                  tooltip="HolyCraft"
                 >
                   <Link href="/" onClick={() => setOpenMobile(false)}>
-                    <MessageSquareIcon className="size-4 text-sidebar-foreground/50" />
+                    <div className="relative size-5 overflow-hidden rounded-md">
+                      <Image
+                        alt="HolyCraft"
+                        fill
+                        src="/logo.jpg"
+                        style={{ objectFit: "cover" }}
+                      />
+                    </div>
                   </Link>
                 </SidebarMenuButton>
                 <Tooltip>
@@ -94,13 +128,23 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                   </TooltipContent>
                 </Tooltip>
               </div>
+
+              {/* Brand name (visible when expanded) */}
+              <div className="flex flex-1 items-center gap-2 px-1 group-data-[collapsible=icon]:hidden">
+                <span className="font-bold text-sm tracking-wide text-foreground">
+                  HOLY<span className="text-[oklch(0.65_0.18_45)]">CRAFT</span>
+                </span>
+              </div>
+
               <div className="group-data-[collapsible=icon]:hidden">
                 <SidebarTrigger className="text-sidebar-foreground/60 transition-colors duration-150 hover:text-sidebar-foreground" />
               </div>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
+
         <SidebarContent>
+          {/* New story arc */}
           <SidebarGroup className="pt-1">
             <SidebarGroupContent>
               <SidebarMenu>
@@ -111,29 +155,77 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                       setOpenMobile(false);
                       router.push("/");
                     }}
-                    tooltip="New Chat"
+                    tooltip="New Story Arc"
                   >
                     <PenSquareIcon className="size-4" />
-                    <span className="font-medium">New chat</span>
+                    <span className="font-medium">New story arc</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                {user && (
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {/* Navigation */}
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-sidebar-foreground/40">
+              Engine
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {NAV_ITEMS.map(({ href, label, icon: Icon, tooltip }) => {
+                  const isActive = pathname.startsWith(href);
+                  return (
+                    <SidebarMenuItem key={href}>
+                      <SidebarMenuButton
+                        asChild
+                        className={`rounded-lg text-[13px] transition-colors duration-150 ${
+                          isActive
+                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                            : "text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                        }`}
+                        tooltip={tooltip}
+                      >
+                        <Link href={href} onClick={() => setOpenMobile(false)}>
+                          <Icon className="size-4" />
+                          <span>{label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {/* Chat history */}
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-[10px] uppercase tracking-wider text-sidebar-foreground/40">
+              Story Arcs
+            </SidebarGroupLabel>
+          </SidebarGroup>
+          <SidebarHistory user={user} />
+
+          {/* Delete all */}
+          {user && (
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       className="rounded-lg text-sidebar-foreground/40 transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive"
                       onClick={() => setShowDeleteAllDialog(true)}
-                      tooltip="Delete All Chats"
+                      tooltip="Delete All Story Arcs"
                     >
                       <TrashIcon className="size-4" />
                       <span className="text-[13px]">Delete all</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                )}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-          <SidebarHistory user={user} />
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
         </SidebarContent>
+
         <SidebarFooter className="border-t border-sidebar-border pt-2 pb-3">
           {user && <SidebarUserNav user={user} />}
         </SidebarFooter>
@@ -146,10 +238,10 @@ export function AppSidebar({ user }: { user: User | undefined }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete all chats?</AlertDialogTitle>
+            <AlertDialogTitle>Delete all story arcs?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete all
-              your chats and remove them from our servers.
+              your story arcs and remove them from our servers.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

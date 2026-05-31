@@ -13,8 +13,8 @@ export const guestRegex = /^guest-\d+$/;
 export const DUMMY_PASSWORD = generateDummyPassword();
 
 export const suggestions = [
-  "What are the advantages of using Next.js?",
-  "Write code to demonstrate Dijkstra's algorithm",
-  "Help me write an essay about Silicon Valley",
-  "What is the weather in San Francisco?",
+  "Tell me about the Sermon on the Mount",
+  "What was life like in 1st-century Galilee?",
+  "Walk me through the night in Gethsemane",
+  "Teach me the parable of the Prodigal Son",
 ];

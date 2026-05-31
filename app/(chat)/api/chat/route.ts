@@ -13,10 +13,9 @@ import { createResumableStreamContext } from "resumable-stream";
 import { auth, type UserType } from "@/app/(auth)/auth";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
 import {
-  allowedModelIds,
   chatModels,
-  DEFAULT_CHAT_MODEL,
   getCapabilities,
+  resolveChatModelId,
 } from "@/lib/ai/models";
 import { type RequestHints, systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
@@ -25,6 +24,7 @@ import { editDocument } from "@/lib/ai/tools/edit-document";
 import { getWeather } from "@/lib/ai/tools/get-weather";
 import { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
 import { updateDocument } from "@/lib/ai/tools/update-document";
+import { jesusProfile } from "@/lib/character";
 import { isProductionEnvironment } from "@/lib/constants";
 import {
   createStreamId,
@@ -55,7 +55,27 @@ function getStreamContext() {
   }
 }
 
-export { getStreamContext };
+function getChatStreamErrorMessage(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+
+  if (
+    /ollama|fetch failed|econnrefused|enotfound|timed out|connection/i.test(
+      message
+    )
+  ) {
+    return "Ollama is not responding. Start Ollama, confirm OLLAMA_BASE_URL, and pull the selected model.";
+  }
+
+  if (
+    message.includes(
+      "AI Gateway requires a valid credit card on file to service requests"
+    )
+  ) {
+    return "AI Gateway requires a valid credit card on file to service requests. Please visit https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dadd-credit-card to add a card and unlock your free credits.";
+  }
+
+  return "Oops, an error occurred!";
+}
 
 export async function POST(request: Request) {
   let requestBody: PostRequestBody;
@@ -68,8 +88,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { id, message, messages, selectedChatModel, selectedVisibilityType } =
-      requestBody;
+    const {
+      id,
+      message,
+      messages,
+      selectedChatModel,
+      selectedVisibilityType,
+      globalSystemPrompt,
+    } = requestBody;
 
     const [, session] = await Promise.all([
       checkBotId().catch(() => null),
@@ -80,9 +106,7 @@ export async function POST(request: Request) {
       return new ChatbotError("unauthorized:chat").toResponse();
     }
 
-    const chatModel = allowedModelIds.has(selectedChatModel)
-      ? selectedChatModel
-      : DEFAULT_CHAT_MODEL;
+    const chatModel = await resolveChatModelId(selectedChatModel);
 
     await checkIpRateLimit(ipAddress(request));
 
@@ -115,7 +139,10 @@ export async function POST(request: Request) {
         title: "New chat",
         visibility: selectedVisibilityType,
       });
-      titlePromise = generateTitleFromUserMessage({ message });
+      titlePromise = generateTitleFromUserMessage({
+        message,
+        modelId: chatModel,
+      });
     }
 
     let uiMessages: ChatMessage[];
@@ -185,6 +212,27 @@ export async function POST(request: Request) {
     const capabilities = modelCapabilities[chatModel];
     const isReasoningModel = capabilities?.reasoning === true;
     const supportsTools = capabilities?.tools === true;
+    const activeTools: Array<
+      | "getWeather"
+      | "createDocument"
+      | "editDocument"
+      | "updateDocument"
+      | "requestSuggestions"
+    > = supportsTools
+      ? [
+          "getWeather",
+          "createDocument",
+          "editDocument",
+          "updateDocument",
+          "requestSuggestions",
+        ]
+      : [];
+
+    // Build active lore context from enabled entries
+    const activeLore = jesusProfile.lore
+      .filter((entry) => entry.enabled)
+      .map((entry) => `### ${entry.title}\n${entry.content}`)
+      .join("\n\n");
 
     const modelMessages = await convertToModelMessages(uiMessages);
 
@@ -193,19 +241,15 @@ export async function POST(request: Request) {
       execute: async ({ writer: dataStream }) => {
         const result = streamText({
           model: getLanguageModel(chatModel),
-          system: systemPrompt({ requestHints, supportsTools }),
+          system: systemPrompt({
+            requestHints,
+            supportsTools,
+            activeLore,
+            globalSystemPrompt,
+          }),
           messages: modelMessages,
           stopWhen: stepCountIs(5),
-          experimental_activeTools:
-            isReasoningModel && !supportsTools
-              ? []
-              : [
-                  "getWeather",
-                  "createDocument",
-                  "editDocument",
-                  "updateDocument",
-                  "requestSuggestions",
-                ],
+          experimental_activeTools: activeTools,
           providerOptions: {
             ...(modelConfig?.gatewayOrder && {
               gateway: { order: modelConfig.gatewayOrder },
@@ -214,25 +258,27 @@ export async function POST(request: Request) {
               openai: { reasoningEffort: modelConfig.reasoningEffort },
             }),
           },
-          tools: {
-            getWeather,
-            createDocument: createDocument({
-              session,
-              dataStream,
-              modelId: chatModel,
-            }),
-            editDocument: editDocument({ dataStream, session }),
-            updateDocument: updateDocument({
-              session,
-              dataStream,
-              modelId: chatModel,
-            }),
-            requestSuggestions: requestSuggestions({
-              session,
-              dataStream,
-              modelId: chatModel,
-            }),
-          },
+          tools: supportsTools
+            ? {
+                getWeather,
+                createDocument: createDocument({
+                  session,
+                  dataStream,
+                  modelId: chatModel,
+                }),
+                editDocument: editDocument({ dataStream, session }),
+                updateDocument: updateDocument({
+                  session,
+                  dataStream,
+                  modelId: chatModel,
+                }),
+                requestSuggestions: requestSuggestions({
+                  session,
+                  dataStream,
+                  modelId: chatModel,
+                }),
+              }
+            : undefined,
           experimental_telemetry: {
             isEnabled: isProductionEnvironment,
             functionId: "stream-text",
@@ -291,17 +337,7 @@ export async function POST(request: Request) {
           });
         }
       },
-      onError: (error) => {
-        if (
-          error instanceof Error &&
-          error.message?.includes(
-            "AI Gateway requires a valid credit card on file to service requests"
-          )
-        ) {
-          return "AI Gateway requires a valid credit card on file to service requests. Please visit https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dadd-credit-card to add a card and unlock your free credits.";
-        }
-        return "Oops, an error occurred!";
-      },
+      onError: getChatStreamErrorMessage,
     });
 
     return createUIMessageStreamResponse({

@@ -1,5 +1,7 @@
 import type { Geo } from "@vercel/functions";
 import type { ArtifactKind } from "@/components/chat/artifact";
+import { jesusProfile } from "@/lib/character";
+import { normalizeGlobalSystemPrompt } from "./prompt-settings";
 
 export const artifactsPrompt = `
 Artifacts is a side panel that displays content alongside the conversation. It supports scripts (code), documents (text), and spreadsheets. Changes appear in real-time.
@@ -44,9 +46,10 @@ CRITICAL RULES:
 - ONLY when the user explicitly asks for suggestions on an existing document
 `;
 
-export const regularPrompt = `You are a helpful assistant. Keep responses concise and direct.
+export const regularPrompt = jesusProfile.systemPrompt;
 
-When asked to write, create, or build something, do it immediately. Don't ask clarifying questions unless critical information is missing — make reasonable assumptions and proceed.`;
+export const deploymentGlobalSystemPrompt = () =>
+  normalizeGlobalSystemPrompt(process.env.GLOBAL_SYSTEM_PROMPT);
 
 export type RequestHints = {
   latitude: Geo["latitude"];
@@ -66,17 +69,33 @@ About the origin of user's request:
 export const systemPrompt = ({
   requestHints,
   supportsTools,
+  activeLore,
+  globalSystemPrompt,
 }: {
   requestHints: RequestHints;
   supportsTools: boolean;
+  activeLore?: string;
+  globalSystemPrompt?: string;
 }) => {
   const requestPrompt = getRequestPromptFromHints(requestHints);
+  const loreSection = activeLore
+    ? `\n\n## Active Lorebook Entries\n${activeLore}`
+    : "";
+  const globalPrompt = [
+    deploymentGlobalSystemPrompt(),
+    normalizeGlobalSystemPrompt(globalSystemPrompt),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  const globalPromptSection = globalPrompt
+    ? `\n\n## Global System Prompt\n${globalPrompt}`
+    : "";
 
   if (!supportsTools) {
-    return `${regularPrompt}\n\n${requestPrompt}`;
+    return `${regularPrompt}${globalPromptSection}${loreSection}\n\n${requestPrompt}`;
   }
 
-  return `${regularPrompt}\n\n${requestPrompt}\n\n${artifactsPrompt}`;
+  return `${regularPrompt}${globalPromptSection}${loreSection}\n\n${requestPrompt}\n\n${artifactsPrompt}`;
 };
 
 export const codePrompt = `
@@ -118,14 +137,14 @@ export const updateDocumentPrompt = (
 ${currentContent}`;
 };
 
-export const titlePrompt = `Generate a short chat title (2-5 words) summarizing the user's message.
+export const titlePrompt = `Generate a short story arc title (2-5 words) summarizing the user's opening message.
 
 Output ONLY the title text. No prefixes, no formatting.
 
 Examples:
-- "what's the weather in nyc" → Weather in NYC
-- "help me write an essay about space" → Space Essay Help
-- "hi" → New Conversation
-- "debug my python code" → Python Debugging
+- "tell me about the sermon on the mount" → The Sermon on the Mount
+- "what happened in gethsemane" → Night in Gethsemane
+- "hi" → New Story Arc
+- "let's talk about the disciples" → Among the Disciples
 
 Never output hashtags, prefixes like "Title:", or quotes.`;
